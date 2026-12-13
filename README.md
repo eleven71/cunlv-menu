@@ -2,7 +2,7 @@
 
 把 B站美食UP主「村驴」的保姆级教程整理成可搜索的文字菜谱库。
 
-**零依赖纯静态**：下载后双击 `index.html` 即可使用，无需服务器、无需联网、数据全内置（约1.6MB）。
+**零依赖纯静态**：下载后双击 `index.html` 即可使用，无需服务器、无需联网、数据全内置（约1.9MB）。
 
 ## 功能一览
 
@@ -17,14 +17,22 @@
 
 ## 数据
 
-- 当前收录：**318 道菜**（过滤广告/无效条目后），508 种标准化食材
+- 当前收录：**370 道菜**（过滤广告/无效条目后）
+  - 上游主库 318 道 + 本仓库补充库 52 道
 - 数据文件：`data/recipes.js`（自动生成，勿手改）
 - 每道菜含 `ings_norm` 归一化食材（手枪鸡腿→鸡腿、五花肉馅→肉馅），供冰箱选材精确匹配
-- 数据来源：https://github.com/Ryder-MHumble/Cunlv-Skill （MIT License）
+- 数据来源：
+  - 上游管道与主库：https://github.com/Ryder-MHumble/Cunlv-Skill （MIT License）
+  - 补充库 `data/recipe_db_extra.jsonl`：按上游同一套字段与流程补齐其未收录的视频，字段格式与上游完全一致
 
 ## 更新数据
 
-上游项目更新菜谱后，重新下载其 `references/recipe_db.jsonl`，然后运行：
+数据有两层来源，脚本会按 `video_bvid` 合并去重（**主库优先**——上游以后补齐了同一条，本地补充条目自动失效）：
+
+| 来源 | 文件 | 说明 |
+|---|---|---|
+| 主库 | 上游 `references/recipe_db.jsonl` | 默认读 `../Cunlv-Skill/references/recipe_db.jsonl` |
+| 补充库 | `data/recipe_db_extra.jsonl` | 本仓库维护，补充上游尚未收录的视频 |
 
 ```bash
 # 方式一：指定上游 JSONL 路径
@@ -36,6 +44,28 @@ python update_data.py
 
 脚本会重新生成 `data/recipes.js`。归一化规则在 `norms.py`（update_data.py 与 enrich_data.py 共用，改规则只需改一处）。
 只给现有数据补归一化字段可运行 `python enrich_data.py`。
+
+### 单文件 HTML（手机直接用）
+
+```bash
+python build_standalone.py                 # 输出 dist/cunlv-menu-standalone.html
+python build_standalone.py out.html        # 指定输出路径
+```
+
+把 `<script src="data/recipes.js">` 内联进 HTML，产出一个约 1.9MB、零外部依赖的单文件，
+可直接发到手机用浏览器打开（也可作为附件离线保存），功能和 `index.html` 完全一致。
+
+### 补充库是怎么来的
+
+`data/recipe_db_extra.jsonl` 的每一条都按上游同一流程产出：
+
+1. 枚举 UP 主空间视频，与上游主库对照，找出未收录的条目
+2. 无官方字幕 → 下载音频 → ASR 转写（当前使用 SiliconFlow 的 ASR，整段转写不分片）
+3. 按上游 `references/recipe_db.jsonl` 的字段结构人工结构化：`dish_name / description / ingredients / steps / tips / tags`
+4. 广告（标题含「广：」或整条为产品带货）同样保留完整步骤，但打上 `is_ad: true`，**构建时过滤**——与上游处理方式一致
+
+上游 `scripts/update_recipes.py` 走的是 ZGCI（`hub.zgci.org` + `~/.hermes/.zgci_key`）做 ASR 和 glm 结构化，
+本仓库补充库改用可替换的 ASR 后端，字段与产物格式保持一致，因此上游愿意接收时可以直接把内容并入主库。
 
 ## 版权与合规声明（请先阅读）
 
