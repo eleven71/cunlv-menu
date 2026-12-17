@@ -4,6 +4,19 @@
 
 **零依赖纯静态**：下载后双击 `index.html` 即可使用，无需服务器、无需联网、数据全内置（约1.9MB）。
 
+## 本次改动（相对上游原仓库）
+
+**核心：把 `data/recipes.js` 和 `index.html` 合并成单个 HTML 文件——合并后的 HTML 可以单独打开**（双击直接运行，也可传到手机浏览器打开），不需要服务器、不需要联网、不需要任何构建工具。
+
+| 文件 | 改动 | 说明 |
+|---|---|---|
+| `build_standalone.py` | 新增 | 把 `data/recipes.js` 内联进 `index.html` 的 `<script src="data/recipes.js">` 位置，输出 `dist/cunlv-menu-standalone.html`（约 1.9MB，可单独打开） |
+| `data/recipe_db_extra.jsonl` | 新增 | 补充菜谱源数据：58 条 = 52 道菜谱 + 6 条广告，字段与上游 `recipe_db.jsonl` 完全一致 |
+| `update_data.py` | 修改 | 主库 + 补充库两层数据源，按 `video_bvid` 去重（主库优先）；广告按 `is_ad` 过滤；主库缺失时中止，避免误覆盖现有菜谱 |
+| `data/recipes.js` | 重新生成 | 菜谱 318 → 370 道（+52） |
+| `README.md` | 修改 | 补充数据来源、合并与单文件构建说明 |
+| `.gitignore` | 修改 | 忽略 `dist/`（单文件构建产物） |
+
 ## 功能一览
 
 - 🔍 搜索：菜名 / 食材 / 标签 即时过滤
@@ -47,13 +60,15 @@ python update_data.py
 
 ### 单文件 HTML（手机直接用）
 
+**把 `data/recipes.js` 和 `index.html` 合并成一个 HTML 文件**——合并后的 HTML 可以单独打开：
+
 ```bash
 python build_standalone.py                 # 输出 dist/cunlv-menu-standalone.html
 python build_standalone.py out.html        # 指定输出路径
 ```
 
-把 `<script src="data/recipes.js">` 内联进 HTML，产出一个约 1.9MB、零外部依赖的单文件，
-可直接发到手机用浏览器打开（也可作为附件离线保存），功能和 `index.html` 完全一致。
+它把 `<script src="data/recipes.js">` 内联进 HTML，产出一个约 1.9MB、零外部依赖的单文件：
+**双击这个 HTML 即可直接运行**，也可以发到手机用浏览器打开（或作为附件离线保存），功能和 `index.html` 完全一致。
 
 ### 补充库是怎么来的
 

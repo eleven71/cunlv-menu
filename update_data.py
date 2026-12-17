@@ -41,6 +41,18 @@ def load_rows(path):
     return rows
 
 
+# 主库是外部依赖（上游仓库里的文件），缺了绝不能继续——
+# 否则 recipes.js 会被重写成只剩补充库的几十道，把现有菜谱全部覆盖掉。
+_main_rows = load_rows(SRC)
+if not _main_rows:
+    sys.exit(
+        f"[中止] 主库为空或不存在: {SRC}\n"
+        f"主库 recipe_db.jsonl 不在本仓库，需要通过以下任一方式提供:\n"
+        f"  1) 把上游项目 clone 到与本仓库相邻的目录，使其位于 ../Cunlv-Skill/references/recipe_db.jsonl\n"
+        f"  2) 显式传入路径: python update_data.py /path/to/recipe_db.jsonl\n"
+        f"为避免覆盖现有 data/recipes.js，本次不生成任何文件。"
+    )
+
 recipes = []
 seen_bvid = set()
 stat = collections.Counter()
@@ -62,6 +74,20 @@ for path, label in ((SRC, "主库"), (EXTRA, "补充库")):
         recipes.append(r)
         new += 1
     print(f"{label} {os.path.basename(path)}: 读取 {len(rows)} 条，入库 {new} 条")
+
+# 防误覆盖：新结果比现有 recipes.js 明显变少时中止（正常增补不会缩水）
+if os.path.exists(DST):
+    try:
+        _old = open(DST, encoding="utf-8").read()
+        _old_n = _old[_old.index("window.RECIPES = ") + 17:].rstrip().rstrip(";")
+        _old_n = len(json.loads(_old_n))
+    except Exception:
+        _old_n = 0
+    if _old_n and len(recipes) < _old_n * 0.9:
+        sys.exit(
+            f"[中止] 新结果 {len(recipes)} 道，比现有 {_old_n} 道少 10% 以上，疑似数据源不完整。\n"
+            f"如果确实要减少菜谱，请先手动确认，或临时删除 data/recipes.js 后重跑。"
+        )
 
 # 加 id + 归一化字段
 for i, r in enumerate(recipes, 1):
