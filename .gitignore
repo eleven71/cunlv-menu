@@ -12,3 +12,6 @@ __pycache__/
 # 临时文件
 *.tmp
 tmp_*/
+
+# 构建产物（单文件版，可由 build_standalone.py 重新生成）
+dist/
