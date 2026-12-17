@@ -2,7 +2,11 @@
 
 把 B站美食UP主「村驴」的保姆级教程整理成可搜索的文字菜谱库。
 
-**零依赖纯静态**：下载后双击 `index.html` 即可使用，无需服务器、无需联网、数据全内置（约1.9MB）。
+**在线直接用（推荐，始终最新）**：<https://landscapelr.github.io/cunlv-menu/> —— 手机 / 电脑浏览器打开即可，无需下载或安装。
+
+**离线单文件**：到 [Releases](https://github.com/Landscapelr/cunlv-menu/releases/latest) 下载 `cunlv-menu-standalone.html`（约 1.9MB，零依赖，双击即用，也可传到手机浏览器打开）。
+
+**仓库源码**：`index.html` + `data/recipes.js`（纯静态，无需服务器、无需联网；直接下载 `index.html` 时需要连同 `data/` 目录一起保留）。
 
 ## 本次改动（相对上游原仓库）
 
@@ -69,6 +73,10 @@ python build_standalone.py out.html        # 指定输出路径
 
 它把 `<script src="data/recipes.js">` 内联进 HTML，产出一个约 1.9MB、零外部依赖的单文件：
 **双击这个 HTML 即可直接运行**，也可以发到手机用浏览器打开（或作为附件离线保存），功能和 `index.html` 完全一致。
+
+- **在线版**：本仓库 `main` 已开启 GitHub Pages（<https://landscapelr.github.io/cunlv-menu/>），每次更新推送到 `main` 后自动同步，无需重新下载；`data/recipes.js` 的更新会实时反映到在线页面。
+- **离线版**：单文件产物不提交进 git（避免仓库历史膨胀），改为作为 **[Releases](https://github.com/Landscapelr/cunlv-menu/releases/latest)** 附件发布，固定下载地址：
+  `https://github.com/Landscapelr/cunlv-menu/releases/latest/download/cunlv-menu-standalone.html`（每次发版会更新为最新菜品版本）。
 
 ### 补充库是怎么来的
 
