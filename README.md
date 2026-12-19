@@ -15,9 +15,9 @@
 | 文件 | 改动 | 说明 |
 |---|---|---|
 | `build_standalone.py` | 新增 | 把 `data/recipes.js` 内联进 `index.html` 的 `<script src="data/recipes.js">` 位置，输出 `dist/cunlv-menu-standalone.html`（约 1.9MB，可单独打开） |
-| `data/recipe_db_extra.jsonl` | 新增 | 补充菜谱源数据：59 条 = 53 道菜谱 + 6 条广告，字段与上游 `recipe_db.jsonl` 完全一致 |
+| `data/recipe_db_extra.jsonl` | 新增 | 补充菜谱源数据：60 条 = 54 道菜谱 + 6 条广告，字段与上游 `recipe_db.jsonl` 完全一致 |
 | `update_data.py` | 修改 | 主库 + 补充库两层数据源，按 `video_bvid` 去重（主库优先）；广告按 `is_ad` 过滤；主库缺失时中止，避免误覆盖现有菜谱 |
-| `data/recipes.js` | 重新生成 | 菜谱 318 → 371 道（+53） |
+| `data/recipes.js` | 重新生成 | 菜谱 318 → 372 道（+54） |
 | `README.md` | 修改 | 补充数据来源、合并与单文件构建说明 |
 | `.gitignore` | 修改 | 忽略 `dist/`（单文件构建产物） |
 
@@ -34,8 +34,8 @@
 
 ## 数据
 
-- 当前收录：**371 道菜**（过滤广告/无效条目后）
-  - 上游主库 318 道 + 本仓库补充库 53 道
+- 当前收录：**372 道菜**（过滤广告/无效条目后）
+  - 上游主库 318 道 + 本仓库补充库 54 道
 - 数据文件：`data/recipes.js`（自动生成，勿手改）
 - 每道菜含 `ings_norm` 归一化食材（手枪鸡腿→鸡腿、五花肉馅→肉馅），供冰箱选材精确匹配
 - 数据来源：
